@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 // The same file gets the same report on every machine. A PDF's text in a font that isn't embedded
 // (Helvetica, Arial, Times…) is drawn from the fonts pdf.js ships, never from what is installed:
 // before, a Mac drew it in its own Helvetica and a bare Linux server drew no text at all, so text
@@ -5,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { gradeFile } from "../src/node.js";
 
-const corpus = (f: string) => new URL(`../bench/corpus/files/${f}`, import.meta.url).pathname;
+const corpus = (f: string) => fileURLToPath(new URL(`../bench/corpus/files/${f}`, import.meta.url));
 
 describe("the same report on every machine", () => {
   it("draws text in a font that isn't embedded from pdf.js's own fonts", async () => {

@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 // The whole pipeline on real files: pdf.js renders, ZXing finds and reads, the rules judge.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -6,8 +7,8 @@ import { gradeFile } from "../src/node.js";
 import { imageMeta, sniff } from "../src/image-meta.js";
 import { svgSizeMm } from "../src/core.js";
 
-const example = new URL("../examples/label.pdf", import.meta.url).pathname;
-const corpus = (f: string) => new URL(`../bench/corpus/files/${f}`, import.meta.url).pathname;
+const example = fileURLToPath(new URL("../examples/label.pdf", import.meta.url));
+const corpus = (f: string) => fileURLToPath(new URL(`../bench/corpus/files/${f}`, import.meta.url));
 
 describe("gradeFile", () => {
   it("finds, reads and judges the three codes on the example label", async () => {

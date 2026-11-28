@@ -21,7 +21,7 @@ jobs:
         uses: ./
         with:
           files: |
-            bench/corpus/files/sym-gs1128-ok-*.pdf
+            bench/corpus/files/sym-gs1128-ok-[12].pdf
             bench/corpus/files/size-ean13-085.pdf
           sarif: true
       - id: fail

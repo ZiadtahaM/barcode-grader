@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 // What docs/symbologies.md claims, one test per claim: a symbol drawn with bwip-js, graded through
 // the public API (gradeFile), and the report checked for the fields and issues the page says are
 // there. A "known gap" test states what should happen and is marked `it.fails`: when one starts
@@ -6,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import bwipjs from "bwip-js/node";
 import { gradeFile, type CodeReport, type GradeOptions, type Rule } from "../src/node.js";
 
-const corpus = (f: string) => new URL(`../bench/corpus/files/${f}`, import.meta.url).pathname;
+const corpus = (f: string) => fileURLToPath(new URL(`../bench/corpus/files/${f}`, import.meta.url));
 
 /** bwip-js draws a linear module `scale` pixels wide and a 2D module twice that. */
 const SCALE = 4;

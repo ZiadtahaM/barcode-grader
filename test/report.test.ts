@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 // The report formats on real files: the example label and a few of the corpus.
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -13,7 +14,7 @@ const require = createRequire(import.meta.url);
 const Ajv = require("ajv").default as new (o?: object) => { compile(schema: object): ((data: unknown) => boolean) & { errors?: unknown } };
 const Ajv4 = require("ajv-draft-04").default as typeof Ajv;
 
-const root = new URL("../", import.meta.url).pathname;
+const root = fileURLToPath(new URL("../", import.meta.url));
 const corpus = (f: string) => `bench/corpus/files/${f}`;
 const json = (p: string) => JSON.parse(readFileSync(root + p, "utf8"));
 

@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 // The command line as people and CI run it: dist/cli.js on real files (the build comes first:
 // `npm test` builds, or `npx tsc -p .`). And the GitHub Action's script, run against that build.
 import { spawnSync } from "node:child_process";
@@ -11,7 +12,7 @@ const require = createRequire(import.meta.url);
 const Ajv = require("ajv").default as new (o?: object) => { compile(schema: object): ((data: unknown) => boolean) & { errors?: unknown } };
 const Ajv4 = require("ajv-draft-04").default as typeof Ajv;
 
-const root = new URL("../", import.meta.url).pathname;
+const root = fileURLToPath(new URL("../", import.meta.url));
 const cli = join(root, "dist/cli.js");
 const example = join(root, "examples/label.pdf");
 const corpus = (f: string) => join(root, "bench/corpus/files", f);
