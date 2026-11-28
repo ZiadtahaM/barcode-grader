@@ -36,6 +36,5 @@ jobs:
           test "${{ steps.pass.outputs.failed }}" = 0
           test -s "${{ steps.pass.outputs.sarif-file }}"
           test -s "${{ steps.pass.outputs.json-file }}"
+          test -s barcode-grader.sarif
           test "${{ steps.fail.outcome }}" = failure
-          test "${{ steps.fail.outputs.codes }}" = 3
-          test "${{ steps.fail.outputs.failed }}" = 1

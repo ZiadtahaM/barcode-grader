@@ -29,7 +29,7 @@ inputs:
     description: The version of barcode-grader on npm to run. Pin it (for example 0.1.0) so a new release can't change your results.
     default: latest
   sarif:
-    description: Set to true to write a SARIF report as well; pass the sarif-file output to github/codeql-action/upload-sarif.
+    description: Set to true to write a SARIF report as well, to barcode-grader.sarif in the working directory; pass that path to github/codeql-action/upload-sarif.
     default: "false"
   summary:
     description: Whether to add the report to the job summary.
@@ -100,6 +100,7 @@ runs:
         if [ -n "${INPUT_MIN_GRADE:-}" ]; then opts+=(--min-grade "$INPUT_MIN_GRADE"); fi
         if [ -n "${INPUT_PROCESS:-}" ]; then opts+=(--process "$INPUT_PROCESS"); fi
         if [ "${INPUT_ALLOW_EMPTY:-true}" = "true" ]; then opts+=(--allow-empty); fi
+        # at a fixed path, so a later step can upload it even when this one fails the job
         if [ "${INPUT_SARIF:-false}" = "true" ]; then opts+=(--report "sarif=$out/report.sarif"); fi
 
         "${run[@]}" "${args[@]}" "${opts[@]}"
@@ -135,6 +136,7 @@ runs:
           cat "$out/report.md" >> "$GITHUB_STEP_SUMMARY"
         fi
 
+        if [ -f "$out/report.sarif" ]; then cp "$out/report.sarif" barcode-grader.sarif; fi
         # outputs are kept even when the step below fails the job: a composite action's outputs
         # are lost if the step that sets them fails
         if [ -n "${GITHUB_OUTPUT:-}" ]; then echo "status=$status" >> "$GITHUB_OUTPUT"; fi

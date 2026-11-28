@@ -32,10 +32,10 @@ jobs:
           sarif: true
 
       # runs when the check failed too: that is when the findings matter
-      - if: always() && steps.barcodes.outputs.sarif-file != ''
+      - if: always() && hashFiles('barcode-grader.sarif') != ''
         uses: github/codeql-action/upload-sarif@v3
         with:
-          sarif_file: ${{ steps.barcodes.outputs.sarif-file }}
+          sarif_file: barcode-grader.sarif
           category: barcode-grader
 
       - if: always()

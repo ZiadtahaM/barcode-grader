@@ -35,7 +35,7 @@ jobs:
 
 ## Outputs
 
-`codes`, `failed`, `checks`, `json-file`, `sarif-file`.
+`codes`, `failed`, `checks`, `json-file`, `sarif-file`, set when the step passes. When it fails the job, GitHub drops a composite action's outputs; the report is still in the job summary, each problem is an annotation, and with `sarif: true` the SARIF file is at `barcode-grader.sarif` in the working directory.
 
 ## Code scanning
 
@@ -46,9 +46,9 @@ jobs:
           files: artwork/**/*.pdf
           sarif: true
       - uses: github/codeql-action/upload-sarif@v3
-        if: always()
+        if: always() && hashFiles('barcode-grader.sarif') != ''
         with:
-          sarif_file: ${{ steps.barcodes.outputs.sarif-file }}
+          sarif_file: barcode-grader.sarif
 ```
 
 The job needs `security-events: write`. Ready-to-copy workflows are in [`examples/ci`](https://github.com/trulyfinal/barcode-grader/tree/main/examples/ci).

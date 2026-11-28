@@ -8,3 +8,4 @@ bench/gen/__pycache__/
 site/
 docs/.vitepress/cache/
 docs/.vitepress/dist/
+barcode-grader.sarif

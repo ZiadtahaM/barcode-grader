@@ -162,7 +162,8 @@ describe("files, folders and patterns", () => {
     expect(list("**/one.pdf", "art/packs/*.pdf")).toEqual(["art/one.pdf", "art/packs/two.pdf"]);
     expect(list("art/.cache/*.pdf", "art/*.pdf")).toEqual(["art/.cache/hidden.pdf", "art/one.pdf"]);
     // a pattern is an array even when one file matches; a file named is one object
-    expect(list(join(dir, "art/*.pdf"))).toEqual([join(dir, "art/one.pdf")]);
+    // patterns come back with forward slashes on every system
+    expect(list(join(dir, "art/*.pdf")).map((f: string) => f.replace(/\\/g, "/"))).toEqual([join(dir, "art/one.pdf").replace(/\\/g, "/")]);
     expect(JSON.parse(run(["art/one.pdf", "--json"], { cwd: dir }).out).file).toBe("art/one.pdf");
   });
 
