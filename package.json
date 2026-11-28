@@ -37,7 +37,9 @@
     "dist",
     "schema",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "third-party",
+    "CHANGELOG.md"
   ],
   "keywords": [
     "barcode",
