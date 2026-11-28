@@ -239,7 +239,7 @@ describe("report formats and files", () => {
 describe.skipIf(process.platform === "win32")("action.yml", () => {
   const yml = readFileSync(join(root, "action.yml"), "utf8");
   const at = yml.indexOf("      run: |\n");
-  const script = yml.slice(at + "      run: |\n".length).split("\n").map((l) => l.replace(/^ {8}/, "")).join("\n");
+  const script = yml.slice(at + "      run: |\n".length).split("\n    - ")[0]!.split("\n").map((l) => l.replace(/^ {8}/, "")).join("\n");
 
   function action(inputs: Record<string, string>, cwd = dir) {
     const work = mkdtempSync(join(dir, "action-"));
@@ -248,7 +248,8 @@ describe.skipIf(process.platform === "win32")("action.yml", () => {
     const env: Record<string, string> = { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "", BARCODE_GRADER_BIN: cli, GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: summary, GITHUB_WORKSPACE: dir, RUNNER_TEMP: work, INPUT_FAIL_ON: "fail", INPUT_VERSION: "latest", INPUT_SARIF: "false", INPUT_SUMMARY: "true", INPUT_ALLOW_EMPTY: "true", ...inputs };
     const r = spawnSync("bash", ["-c", script], { encoding: "utf8", cwd, env });
     const outputs = Object.fromEntries(readFileSync(output, "utf8").split("\n").filter(Boolean).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
-    return { code: r.status, out: r.stdout, err: r.stderr, outputs, summary: readFileSync(summary, "utf8") };
+    // the grading step always exits 0 and leaves its status as an output; the next step fails on it
+    return { code: outputs.status !== undefined ? Number(outputs.status) : r.status, out: r.stdout, err: r.stderr, outputs, summary: readFileSync(summary, "utf8") };
   }
 
   it("declares what the README of an action needs", () => {
@@ -259,6 +260,7 @@ describe.skipIf(process.platform === "win32")("action.yml", () => {
     for (const k of ["codes", "failed", "checks", "sarif-file", "json-file"]) expect(yml).toMatch(new RegExp(`\\n  ${k}:\\n    description: .*\\n    value: \\$\\{\\{ steps\\.grade\\.outputs\\.${k} \\}\\}`));
     // inputs reach the script through the environment, never pasted into it
     expect(script).not.toContain("${{");
+    expect(yml).toContain("if: steps.grade.outputs.status != '0'");
   });
 
   it("passes when nothing will likely fail, with the counts, the summary and annotations", () => {

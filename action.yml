@@ -135,4 +135,14 @@ runs:
           cat "$out/report.md" >> "$GITHUB_STEP_SUMMARY"
         fi
 
-        exit "$status"
+        # outputs are kept even when the step below fails the job: a composite action's outputs
+        # are lost if the step that sets them fails
+        if [ -n "${GITHUB_OUTPUT:-}" ]; then echo "status=$status" >> "$GITHUB_OUTPUT"; fi
+        exit 0
+
+    - name: Fail when a code will likely fail
+      if: steps.grade.outputs.status != '0'
+      shell: bash
+      env:
+        STATUS: ${{ steps.grade.outputs.status }}
+      run: exit "${STATUS:-2}"
