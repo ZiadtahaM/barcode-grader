@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  assessCode, assessSet, checkNumber, estimateContrast, gs1CheckDigit, gs1Valid, identify, isbn10CheckChar, issnCheckChar, overall,
+  assessCode, assessSet, checkNumber, estimateContrast, formatName, gs1CheckDigit, isItf14, gs1Valid, identify, isbn10CheckChar, issnCheckChar, overall,
   parseDigitalLink, parseElementString, prefixInfo, specFor, upceToUpca, type CodeMeasure,
 } from "../src/rules/symbols.js";
 
@@ -50,7 +50,7 @@ describe("prefixes", () => {
     // GenSpecs Table 1-5: GS1-8 Prefixes 000–099 and 200–299 are restricted circulation within a company
     expect(prefixInfo("02345673").kind).toBe("restricted-company");
     // Table 1-4: 05 issues company prefixes (GS1 US holds 050–059 for future use); 984–989 reserved; 140–199 on no member organisation's list
-    expect(prefixInfo("512345678900")).toMatchObject({ kind: "gtin", org: "GS1 US (held for future use)" });
+    expect(prefixInfo("512345678900")).toMatchObject({ kind: "reserved", org: "GS1 US (held for future use)" });
     expect(prefixInfo("9842345678909").kind).toBe("reserved");
     expect(prefixInfo("9812345678902").kind).toBe("coupon");
     expect(prefixInfo("1412345678902").kind).toBe("unlisted");
@@ -157,5 +157,12 @@ describe("reversed codes", () => {
   it("flags light-on-dark", () => {
     expect(assessCode({ format: "QRCode", text: "https://trulyfinal.com", gs1: false, sized: true, inverted: true }).verdict).toBe("check");
     expect(assessCode({ ...base, inverted: true }).verdict).toBe("fail");
+  });
+});
+
+describe("ITF-14 with a wrong check digit", () => {
+  it("is still an ITF-14, graded as one; the check digit rule reports the digit", () => {
+    expect(isItf14("ITF", "19501101214574")).toBe(true);
+    expect(formatName("ITF", false, "19501101214574")).toBe("ITF-14");
   });
 });

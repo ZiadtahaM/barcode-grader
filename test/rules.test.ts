@@ -328,8 +328,9 @@ describe("content: digits under the code, prefixes, duplicates", () => {
     expect(p("EAN13", "0412345678903")).toMatch(/restricted circulation/); // UPC number system 4, in 13 digits
     expect(p("UPCA", "412345678903")).toMatch(/restricted circulation/);
     expect(p("UPCA", "212345678909")).toMatch(/restricted circulation/);
-    // GenSpecs Table 1-4: 05 issues company prefixes (it was the UPC coupon number system); 981–983 and 99 are coupons; 984–989 reserved
-    expect(p("UPCA", "512345678900")).toBe("");
+    // 05 is not a coupon prefix (Table 1-4), but GS1's public prefix list has 050–059 as "GS1 US reserved for future use": a check, not a fail
+    expect(p("UPCA", "512345678900")).toMatch(/reserved by GS1 for future use/);
+    expect(p("UPCA", "512345678900")).not.toMatch(/coupon/);
     expect(p("EAN13", "9912345678909")).toMatch(/coupons/);
     expect(p("EAN13", "9812345678902")).toMatch(/coupons/);
     expect(p("EAN13", "9842345678909")).toMatch(/^Prefix 984 is reserved by GS1 for future use/);

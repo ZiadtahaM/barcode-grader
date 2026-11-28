@@ -129,6 +129,8 @@ export function prefixInfo(gtin: string): PrefixInfo {
   const r = RANGES.find(([a, b]) => n >= a && n <= b);
   // "Managed by GS1 Global Office for future MO": no member organisation issues from it yet
   if (r?.[2] === FUTURE_MO) return at("reserved", r[2]);
+  // GS1's public list: 050–059 "GS1 US reserved for future use", no company prefix is issued from it
+  if (r?.[2].endsWith("(held for future use)")) return at("reserved", r[2]);
   if (r) return at("gtin", r[2]);
   if (g.startsWith("000")) return at("gtin", "GS1 US");     // 00001–00009, 0001–0009: GS1 US
   return at("unlisted");
@@ -637,8 +639,12 @@ export function specFor(format: string, gs1: boolean, identity?: Identity): Symb
   }
 }
 
-/** A 14-digit ITF with a valid GS1 check digit: an ITF-14 (GenSpecs §5.3), whatever the decoder calls it. */
-export const isItf14 = (format: string, text: string) => (format === "ITF" || format === "ITF14") && /^\d{14}$/.test(text.trim()) && gs1Valid(text.trim());
+/**
+ * A 14-digit ITF: an ITF-14 (GenSpecs §5.3), whatever the decoder calls it. A wrong check digit is
+ * reported by the check digit rule; the symbol is still measured and graded as the ITF-14 it is meant
+ * to be (its own aperture and quiet zones), not as a plain ITF.
+ */
+export const isItf14 = (format: string, text: string) => (format === "ITF" || format === "ITF14") && /^\d{14}$/.test(text.trim());
 
 /** A code's name as people say it. */
 export function formatName(format: string, gs1 = false, text = ""): string {
