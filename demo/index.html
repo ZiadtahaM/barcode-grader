@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>barcode-grader: check barcodes in artwork against GS1</title>
+<meta name="description" content="Drop a PDF, PNG, JPEG or SVG and see every barcode and QR code checked against GS1's rules: check digit, size, bar height, quiet zones, contrast in red light and a predicted ISO grade. Open source; the file never leaves your browser.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="barcode-grader: check barcodes in artwork against GS1">
+<meta property="og:description" content="Finds every barcode and 2D code in a file and checks it against GS1's rules. Runs in your browser; the file never leaves it.">
+<meta property="og:url" content="https://trulyfinal.github.io/barcode-grader/">
+<meta property="og:image" content="https://trulyfinal.github.io/barcode-grader/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A label with three barcodes boxed by verdict, and the card for a UPC-A that will likely fail.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body data-state="idle">
+<a class="skip" href="#main">Skip to the checker</a>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="name" href="./" aria-label="barcode-grader, start again">
+      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><path fill="#fff" d="M7 8h2v16H7zm4 0h1v16h-1zm3 0h3v16h-3zm5 0h1v16h-1zm3 0h3v16h-3z"/></svg>
+      <span>barcode-grader</span>
+    </a>
+    <nav class="links" aria-label="Project">
+      <a href="./docs/">Docs</a>
+      <a href="https://github.com/trulyfinal/barcode-grader">GitHub</a>
+      <a href="https://www.npmjs.com/package/barcode-grader">npm</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <section class="hero" id="hero">
+    <h1>Will the barcodes on this artwork scan?</h1>
+    <p class="lede">Finds every barcode and 2D code in a file and checks it against GS1's rules: check digit, size, bar height, quiet zones, contrast in red light, and a predicted print grade.</p>
+
+    <label class="drop" id="drop">
+      <input id="file" type="file" class="sr" accept=".pdf,.png,.jpg,.jpeg,.svg,application/pdf,image/png,image/jpeg,image/svg+xml">
+      <svg class="drop-art" viewBox="0 0 96 56" width="96" height="56" aria-hidden="true"><rect x=".75" y=".75" width="94.5" height="54.5" rx="7" fill="#fff" stroke="currentColor" stroke-width="1.5"/><path fill="currentColor" d="M18 13h3v26h-3zm6 0h1.5v26H24zm4.500 0h4.500v26h-4.500zm7.500 0h1.500v26H36zm4.500 0h3v26h-3zm6 0h1.500v26h-1.500zm4.500 0h4.500v26H51zm7.500 0h1.500v26h-1.500zm4.500 0h3v26h-3zm6 0h1.500v26H69zm4.500 0H78v26h-4.500z"/></svg>
+      <span class="drop-title">Drop a PDF, PNG, JPEG or SVG</span>
+      <span class="drop-sub">or <span class="linkish">choose a file</span></span>
+    </label>
+    <p class="under-drop">
+      <span class="private"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.500 7V5a3.500 3.500 0 0 1 7 0v2M3.500 7h9v6.500h-9z" fill="none" stroke="currentColor" stroke-width="1.400" stroke-linejoin="round"/></svg>The file is read in this page and never leaves your browser.</span>
+      <span class="examples">No file to hand? <button type="button" class="btn" data-example="example-label.pdf">Try the example label</button> <button type="button" class="btn quiet" data-example="example-carton.pdf">or a two-page carton</button></span>
+    </p>
+
+    <div class="cli">
+      <span class="cli-label">Or from a terminal</span>
+      <code id="cmd">npx barcode-grader label.pdf</code>
+      <button type="button" class="btn quiet" id="copy" aria-label="Copy the command">Copy</button>
+    </div>
+  </section>
+
+  <section class="work" id="work" hidden aria-live="polite">
+    <div class="bar">
+      <div class="bar-file">
+        <h2 id="filename" tabindex="-1"></h2>
+        <p id="tally"></p>
+      </div>
+      <div class="bar-actions">
+        <button type="button" class="btn" id="download-html" hidden>Download report (HTML)</button>
+        <button type="button" class="btn" id="download" hidden>JSON</button>
+        <button type="button" class="btn quiet" id="another">Check another file</button>
+      </div>
+    </div>
+
+    <form class="ask" id="ask" hidden>
+      <label for="width"><strong>This picture has no print size.</strong> How wide will it be printed?</label>
+      <span class="ask-field"><input id="width" type="number" inputmode="decimal" min="1" max="5000" step="0.1" required placeholder="50"><span>mm</span></span>
+      <button type="submit" class="btn solid">Measure sizes</button>
+    </form>
+
+    <div class="grid">
+      <div class="stage" id="stage">
+        <div class="pager" id="pager" hidden>
+          <button type="button" class="btn icon" id="prev" aria-label="Previous page"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <span id="pagelabel"></span>
+          <button type="button" class="btn icon" id="next" aria-label="Next page"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <div class="sheet" id="sheet"></div>
+        <div class="status" id="status" role="status"><span class="spin" aria-hidden="true"></span><span id="statustext"></span></div>
+      </div>
+      <div class="cards" id="cards"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-row">
+    <span>It predicts from the artwork; it is not a verifier. <a href="./docs/limits">What it can't do</a></span>
+    <span class="foot-end">MIT licensed <span aria-hidden="true">·</span> <a class="soft" href="https://trulyfinal.com">Used in TrulyFinal</a></span>
+  </div>
+</footer>
+
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

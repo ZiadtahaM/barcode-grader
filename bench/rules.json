@@ -1,0 +1,118 @@
+{
+ "_doc": "How a finding's text maps to rules. A rule counts as flagged for a code when any pattern matches the problem text of that code's finding(s). Patterns are case-insensitive JavaScript regexes. 'okPhrases' are stripped first (sentences that say a rule is fine).",
+ "okPhrases": [
+  "Predicted print-quality grade[^:]*: [A-F] \\([^)]*\\)(?:(?!\\. [A-Z(]).)*\\.(?:\\s*Lowest:[^.(]*(?:\\([^)]*\\))?\\.)?",
+  "with its quiet zones",
+  "Bars reduced by [\\d.]+ mm\\.?",
+  "Size, bar height, clear space(, contrast)?( and placement| and contrast)? look right\\.?",
+  "[^.]*look(s)? right\\.",
+  "Size not measured: the file has no print size\\.",
+  "Size not measured[^.]*\\."
+ ],
+ "rules": {
+  "checkDigit": [
+   "check digit"
+  ],
+  "size": [
+   "below GS1",
+   "above GS1",
+   "close to the minimum",
+   "modules are [\\d.]+ mm, below",
+   "too (small|big|large)",
+   "magnification",
+   "X-dimension",
+   "\\bsmaller than\\b",
+   "\\blarger than\\b",
+   "under GS1's",
+   "over GS1's"
+  ],
+  "barHeight": [
+   "bars are [\\d.]+ mm tall",
+   "bar height",
+   "truncat",
+   "shortened",
+   "cut short",
+   "bars? (are |is )?(too )?short",
+   "taller"
+  ],
+  "quiet": [
+   "not enough clear space",
+   "is in its clear space",
+   "in the clear space \\(",
+   "clear space (is|are) (too|short)",
+   "short (clear space|quiet zone)",
+   "quiet zone"
+  ],
+  "colour": [
+   "colou?r",
+   "contrast",
+   "reversed",
+   "light bars",
+   "light modules",
+   "background is too dark",
+   "red light",
+   "light on dark"
+  ],
+  "symbology": [
+   "bearer",
+   "wide.?to.?narrow",
+   "ratio",
+   "FNC1",
+   "not (a |encoded as )?GS1",
+   "isn't (a )?GS1",
+   "symbology",
+   "application identifier",
+   "\\bAI \\(?\\d",
+   "\\(\\d{2,4}\\) [^.]*(invalid|isn't a|not a|impossible|wrong)",
+   "date [^.]*(invalid|impossible|doesn't exist|isn't a)",
+   "Digital Link",
+   "should be (an? )?(EAN|UPC|GS1|ITF)",
+   "isn't allowed",
+   "not allowed",
+   "use (an? )?(EAN|UPC|GS1|ITF)",
+   "retail (till|POS)[^.]*(won't|can't|don't)",
+   "may be at most \\d+ mm",
+   "doesn't scan at retail",
+   "isn't a real date",
+   "holds GS1 data"
+  ],
+  "placement": [
+   "fold",
+   "crease",
+   "perforat",
+   "seam",
+   "cut edge",
+   "cut line",
+   "\\btrim\\b",
+   "bleed",
+   "glue",
+   "\\bflap",
+   "curve",
+   "wrap",
+   "(at least|than|within) 8 mm",
+   "page edge",
+   "off the page",
+   "edge of the (page|pack|label|face)",
+   "dieline",
+   "round a corner"
+  ],
+  "hri": [
+   "human.?readable",
+   "\\bHRI\\b",
+   "printed (digits|number|text)",
+   "digits (under|below|printed)",
+   "text under",
+   "number (under|below)",
+   "doesn't match the bars",
+   "digits don't match",
+   "digits say",
+   "printed under"
+  ]
+ },
+ "grade": [
+  "grade[^.:]*:\\s*([A-F])\\b",
+  "(?:ISO/IEC 1541[56][^.]*?|predicted |print[- ]quality |expected |verifier )?grade:?\\s*([A-F])\\b",
+  "\\b([A-F]) grade\\b",
+  "grade \\(?([A-F])\\)?"
+ ]
+}

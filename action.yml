@@ -1,0 +1,138 @@
+name: Barcode grader
+description: Fail the pull request if a barcode in the artwork is under size, low contrast or breaks a GS1 rule.
+author: Agentic Flow LLC
+branding:
+  icon: align-justify
+  color: gray-dark
+
+inputs:
+  files:
+    description: >-
+      The artwork to check: files, folders or patterns such as artwork/**/*.pdf, one per line.
+      Folders and patterns take .pdf .png .jpg .jpeg .svg files.
+    required: true
+  fail-on:
+    description: >-
+      What fails the step: fail (a code that will likely fail to scan or breaks a GS1 rule),
+      check (also anything worth a look), or never.
+    default: fail
+  min-grade:
+    description: The lowest predicted ISO/IEC 15416 / 15415 grade to accept (A, B, C or D). Empty for GS1's own minimum.
+    default: ""
+  process:
+    description: The print process, for the bar width reduction note (flexo, offset, gravure or digital).
+    default: ""
+  allow-empty:
+    description: Whether a file without any barcode is fine. Set to false when every file must carry one.
+    default: "true"
+  version:
+    description: The version of barcode-grader on npm to run. Pin it (for example 0.1.0) so a new release can't change your results.
+    default: latest
+  sarif:
+    description: Set to true to write a SARIF report as well; pass the sarif-file output to github/codeql-action/upload-sarif.
+    default: "false"
+  summary:
+    description: Whether to add the report to the job summary.
+    default: "true"
+  working-directory:
+    description: The folder to run in; files are relative to it.
+    default: "."
+
+outputs:
+  codes:
+    description: How many codes were found.
+    value: ${{ steps.grade.outputs.codes }}
+  failed:
+    description: How many codes will likely fail.
+    value: ${{ steps.grade.outputs.failed }}
+  checks:
+    description: How many codes have something worth checking, and nothing that fails.
+    value: ${{ steps.grade.outputs.checks }}
+  sarif-file:
+    description: The SARIF report's path (empty unless sarif is true).
+    value: ${{ steps.grade.outputs.sarif-file }}
+  json-file:
+    description: The JSON report's path (always an array of files; see schema/report.schema.json).
+    value: ${{ steps.grade.outputs.json-file }}
+
+runs:
+  using: composite
+  steps:
+    - id: grade
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        INPUT_FILES: ${{ inputs.files }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_MIN_GRADE: ${{ inputs.min-grade }}
+        INPUT_PROCESS: ${{ inputs.process }}
+        INPUT_ALLOW_EMPTY: ${{ inputs.allow-empty }}
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_SARIF: ${{ inputs.sarif }}
+        INPUT_SUMMARY: ${{ inputs.summary }}
+      run: |
+        set -uo pipefail
+
+        if ! command -v node >/dev/null 2>&1 || ! node -e 'const [a, b] = process.versions.node.split(".").map(Number); process.exit(a > 20 || (a === 20 && b >= 16) ? 0 : 1)'; then
+          echo "::error title=Barcode grader::Node 20.16 or later is needed. Add actions/setup-node before this step."
+          exit 2
+        fi
+
+        # one file, folder or pattern per line; the grader expands patterns itself
+        args=()
+        while IFS= read -r line; do
+          line="${line#"${line%%[![:space:]]*}"}"
+          line="${line%"${line##*[![:space:]]}"}"
+          if [ -n "$line" ]; then args+=("$line"); fi
+        done <<< "$INPUT_FILES"
+        if [ "${#args[@]}" -eq 0 ]; then
+          echo "::error title=Barcode grader::The files input is empty."
+          exit 2
+        fi
+
+        out="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/barcode-grader-${GITHUB_RUN_ID:-0}-${GITHUB_ACTION:-step}-$$"
+        mkdir -p "$out"
+
+        # BARCODE_GRADER_BIN: the path of a built dist/cli.js to run in place of the npm package (for testing this action)
+        if [ -n "${BARCODE_GRADER_BIN:-}" ]; then run=(node "$BARCODE_GRADER_BIN"); else run=(npx --yes "barcode-grader@${INPUT_VERSION:-latest}"); fi
+
+        opts=(--fail-on "${INPUT_FAIL_ON:-fail}" --report "json=$out/report.json" --report "markdown=$out/report.md")
+        if [ -n "${INPUT_MIN_GRADE:-}" ]; then opts+=(--min-grade "$INPUT_MIN_GRADE"); fi
+        if [ -n "${INPUT_PROCESS:-}" ]; then opts+=(--process "$INPUT_PROCESS"); fi
+        if [ "${INPUT_ALLOW_EMPTY:-true}" = "true" ]; then opts+=(--allow-empty); fi
+        if [ "${INPUT_SARIF:-false}" = "true" ]; then opts+=(--report "sarif=$out/report.sarif"); fi
+
+        "${run[@]}" "${args[@]}" "${opts[@]}"
+        status=$?
+
+        if [ -f "$out/report.json" ]; then
+          # the counts as outputs, and each issue as an annotation on its file
+          REPORT="$out/report.json" SARIF="$([ -f "$out/report.sarif" ] && echo "$out/report.sarif")" node -e '
+            const fs = require("fs"), path = require("path");
+            const json = JSON.parse(fs.readFileSync(process.env.REPORT, "utf8"));
+            const files = Array.isArray(json) ? json : [json];
+            // the JSON report is one object for one file; the output is always an array
+            if (!Array.isArray(json)) fs.writeFileSync(process.env.REPORT, JSON.stringify(files, null, 2) + "\n");
+            const n = { codes: 0, fail: 0, check: 0 };
+            const data = (s) => String(s).replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
+            const prop = (s) => data(s).replace(/:/g, "%3A").replace(/,/g, "%2C");
+            const real = (p) => { try { return fs.realpathSync(p); } catch { return path.resolve(p); } };
+            const root = real(process.env.GITHUB_WORKSPACE || process.cwd());
+            for (const f of files) {
+              const rel = path.relative(root, real(f.file)).split(path.sep).join("/");
+              if (f.error) { console.log(`::error file=${prop(rel)},title=${prop("Barcode grader")}::${data(f.error)}`); continue; }
+              for (const c of f.codes) {
+                n.codes++;
+                if (c.verdict !== "ok") n[c.verdict]++;
+                const says = c.error ? "(unread)" : (/^https?:\/\//i.test(c.text) ? c.text : c.value).slice(0, 80);
+                for (const i of c.issues) console.log(`::${i.level === "fail" ? "error" : "warning"} file=${prop(rel)},title=${prop(`${c.name} ${says}`)}::${data(i.text)}`);
+              }
+            }
+            if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `codes=${n.codes}\nfailed=${n.fail}\nchecks=${n.check}\njson-file=${process.env.REPORT}\nsarif-file=${process.env.SARIF || ""}\n`);
+          '
+        fi
+        if [ "${INPUT_SUMMARY:-true}" = "true" ] && [ -f "$out/report.md" ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+          cat "$out/report.md" >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+        exit "$status"

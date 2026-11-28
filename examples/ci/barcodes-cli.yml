@@ -1,0 +1,27 @@
+# Without the action: the command line on any CI that has Node 20.16 or later.
+# Exit code 1 fails the job; --allow-empty lets files without a barcode through.
+name: Barcodes
+
+on:
+  pull_request:
+    paths:
+      - "artwork/**"
+
+jobs:
+  barcodes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: >-
+          npx --yes barcode-grader@latest "artwork/**/*.pdf"
+          --fail-on fail --allow-empty
+          --report markdown=barcodes.md,html=barcodes.html,junit=barcodes.xml
+      - if: always()
+        run: cat barcodes.md >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: barcode-report
+          path: |
+            barcodes.html
+            barcodes.xml

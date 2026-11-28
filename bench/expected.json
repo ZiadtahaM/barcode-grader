@@ -1,0 +1,56 @@
+{
+  "codes": 387,
+  "errors": 0,
+  "extraDetections": 0,
+  "rules": {
+    "barHeight": {
+      "any+": 2,
+      "hit": 19,
+      "tn": 366
+    },
+    "checkDigit": {
+      "hit": 12,
+      "tn": 375
+    },
+    "colour": {
+      "any+": 14,
+      "fa": 7,
+      "hit": 24,
+      "tn": 342
+    },
+    "found": {
+      "hit": 381,
+      "miss": 6
+    },
+    "grade": {
+      "-": 262,
+      "exact": 110,
+      "none": 3,
+      "off": 5,
+      "within1": 7
+    },
+    "hri": {
+      "hit": 8,
+      "miss": 1,
+      "tn": 378
+    },
+    "quiet": {
+      "any+": 4,
+      "any-": 16,
+      "hit": 23,
+      "miss": 4,
+      "tn": 340
+    },
+    "size": {
+      "any-": 17,
+      "hit": 34,
+      "tn": 336
+    },
+    "symbology": {
+      "any+": 8,
+      "fa": 2,
+      "hit": 14,
+      "tn": 363
+    }
+  }
+}

@@ -1,0 +1,8 @@
+# The versions that build bench/corpus byte for byte. Each has a binary wheel for macOS arm64 and
+# Linux x86_64/arm64; tested on Python 3.12.8 and 3.15.2 (macOS arm64) and 3.13.18 (Linux x86_64 and
+# arm64, bench/gen/Dockerfile). Install with  pip install --only-binary=:all: -r bench/gen/requirements.txt
+# Pillow matters most: the FreeType inside its wheel turns the digits' outlines into pixels. numpy and
+# scipy do the floating-point work (noise, blur, the aperture). See bench/gen/README.md.
+numpy==2.5.5
+scipy==1.18.1
+Pillow==12.3.0

@@ -1,0 +1,41 @@
+name: Action self-test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  action:
+    runs-on: ubuntu-latest
+    env:
+      BARCODE_GRADER_BIN: ${{ github.workspace }}/dist/cli.js
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci && npm run build
+      - id: pass
+        uses: ./
+        with:
+          files: |
+            bench/corpus/files/sym-gs1128-ok-*.pdf
+            bench/corpus/files/size-ean13-085.pdf
+          sarif: true
+      - id: fail
+        continue-on-error: true
+        uses: ./
+        with:
+          files: examples/label.pdf
+      - shell: bash
+        run: |
+          set -eux
+          test "${{ steps.pass.outcome }}" = success
+          test "${{ steps.pass.outputs.failed }}" = 0
+          test -s "${{ steps.pass.outputs.sarif-file }}"
+          test -s "${{ steps.pass.outputs.json-file }}"
+          test "${{ steps.fail.outcome }}" = failure
+          test "${{ steps.fail.outputs.codes }}" = 3
+          test "${{ steps.fail.outputs.failed }}" = 1

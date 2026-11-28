@@ -1,0 +1,5 @@
+# Optional: the Python decoders in the comparison (OpenCV, and pyzbar on the system's libzbar).
+# python3.12 -m venv bench/compare/.venv && bench/compare/.venv/bin/pip install -r bench/compare/requirements.txt
+opencv-python-headless==5.1.0.95
+pyzbar==0.1.9
+numpy==2.5.5

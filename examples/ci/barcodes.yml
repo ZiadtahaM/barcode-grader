@@ -1,0 +1,36 @@
+# Check the barcodes in a pull request's artwork.
+# Copy this file to .github/workflows/barcodes.yml and change the paths to where your artwork is.
+name: Barcodes
+
+on:
+  pull_request:
+    paths:
+      - "artwork/**/*.pdf"
+      - "artwork/**/*.png"
+      - "artwork/**/*.jpg"
+      - "artwork/**/*.svg"
+
+permissions:
+  contents: read
+
+jobs:
+  barcodes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # the runner's own Node is enough (20.16 or later); this pins it
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Fails the job when a code will likely fail to scan: under size, short bars, no clear
+      # space, low contrast in red light, a wrong check digit. The report is in the job summary,
+      # and each problem is an annotation on its file.
+      - uses: trulyfinal/barcode-grader@v0
+        with:
+          files: artwork/**/*.pdf
+          # fail-on: check      # also fail on anything worth a look
+          # min-grade: B        # and on a predicted grade below B
+          # process: flexo
+          # version: 0.1.0      # pin the grader, so a new release can't change your results

@@ -1,0 +1,101 @@
+{
+  "name": "barcode-grader",
+  "version": "0.1.0",
+  "description": "Find every barcode and 2D code in a PDF or image and check it against GS1's rules: check digit, size, bar height, quiet zones, contrast, and a predicted ISO/IEC 15416/15415 grade.",
+  "license": "MIT",
+  "author": "Agentic Flow LLC",
+  "type": "module",
+  "engines": {
+    "node": ">=20.16"
+  },
+  "bin": {
+    "barcode-grader": "dist/cli.js"
+  },
+  "main": "./dist/node.js",
+  "types": "./dist/node.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./browser": {
+      "types": "./dist/browser.d.ts",
+      "default": "./dist/browser.js"
+    },
+    "./rules": {
+      "types": "./dist/rules/check.d.ts",
+      "default": "./dist/rules/check.js"
+    },
+    "./report": {
+      "types": "./dist/report/index.d.ts",
+      "default": "./dist/report/index.js"
+    },
+    "./schema/report.schema.json": "./schema/report.schema.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "schema",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "barcode",
+    "gs1",
+    "ean-13",
+    "upc",
+    "qr-code",
+    "datamatrix",
+    "iso-15416",
+    "iso-15415",
+    "packaging",
+    "prepress"
+  ],
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "npm run build && vitest run",
+    "bench": "npm run build && node bench/run.mjs",
+    "bench:compare": "npm run build && node bench/compare/run.mjs",
+    "demo": "vite --config demo/vite.config.ts",
+    "demo:build": "vite build --config demo/vite.config.ts",
+    "example": "node examples/make.mjs",
+    "prepack": "npm run build",
+    "docs:dev": "vitepress dev docs",
+    "site:build": "npm run demo:build && node scripts/site.mjs && vitepress build docs",
+    "changeset": "changeset",
+    "version": "changeset version && node scripts/sync-version.mjs && npm install --package-lock-only",
+    "bench:check": "node bench/check.mjs",
+    "gen:ai": "node scripts/gen-ai-table.mjs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.97",
+    "pdfjs-dist": "~5.4.394",
+    "zxing-wasm": "^3.1.8"
+  },
+  "devDependencies": {
+    "@changesets/changelog-github": "^2.0.0",
+    "@changesets/cli": "^3.1.0",
+    "@ericblade/quagga2": "1.14.0",
+    "@types/node": "^22.20.7",
+    "@undecaf/zbar-wasm": "0.11.0",
+    "ajv": "^8.20.0",
+    "ajv-draft-04": "^1.0.0",
+    "bwip-js": "^4.11.4",
+    "jsqr": "1.4.0",
+    "rxing-wasm": "0.5.9",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.0",
+    "vitepress": "^1.6.4",
+    "vitest": "^5.1.2"
+  },
+  "homepage": "https://trulyfinal.github.io/barcode-grader/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/trulyfinal/barcode-grader.git"
+  },
+  "bugs": "https://github.com/trulyfinal/barcode-grader/issues",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}
