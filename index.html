@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>barcode-grader</title>
+<style>
+body{margin:0;background:#0d1117;color:#e6edf3;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.6}
+main{max-width:860px;margin:0 auto;padding:48px 24px}
+h1{font-size:2rem;margin:0 0 8px}
+.desc{color:#9da7b3;font-size:1.1rem;margin:0 0 8px}
+.forknote{background:#1c2129;border:1px solid #30363d;border-radius:8px;padding:10px 14px;color:#9da7b3;font-size:.9rem;margin:16px 0}
+.forknote a{color:#6ea8fe}
+article{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:24px 28px;margin-top:20px}
+article h1,article h2,article h3{margin-top:1.2em}
+article a{color:#6ea8fe}
+article img{max-width:100%}
+article pre{background:#0d1117;padding:12px;border-radius:8px;overflow-x:auto}
+article code{background:#1c2129;padding:2px 6px;border-radius:4px;font-size:.9em}
+article pre code{background:none;padding:0}
+footer{margin-top:28px;font-size:.95rem}
+footer a{color:#6ea8fe;text-decoration:none;border:1px solid #30363d;border-radius:8px;padding:10px 16px;display:inline-block}
+</style></head><body><main>
+<h1>barcode-grader</h1>
+<p class="desc">Find every barcode in a PDF or image and check it against GS1: size, quiet zones</p>
+<div class="forknote">This is a fork of <a href="https://github.com/trulyfinal/barcode-grader">trulyfinal/barcode-grader</a>, kept for reference and contributions. It is not an original project.</div>
+<article><p align="center">
+  <a href="https://trulyfinal.github.io/barcode-grader/" rel="nofollow">
+    <themed-picture data-catalyst-inline="true"><picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/trulyfinal/barcode-grader/main/docs/assets/banner-dark.png">
+      <img alt="barcode-grader: every barcode in your artwork, checked against GS1 before it goes to print" src="https://raw.githubusercontent.com/trulyfinal/barcode-grader/main/docs/assets/banner-light.png" width="760">
+    </picture></themed-picture>
+  </a>
+</p>
+<p align="center">
+  <a href="https://trulyfinal.github.io/barcode-grader/" rel="nofollow"><b>Try it in your browser</b></a>
+   · 
+  <a href="https://trulyfinal.github.io/barcode-grader/docs/" rel="nofollow">Docs</a>
+   · 
+  <a href="#measured">Benchmark</a>
+   · 
+  <a href="https://trulyfinal.github.io/barcode-grader/docs/guide/action" rel="nofollow">GitHub Action</a>
+</p>
+<p align="center">
+  <a href="https://github.com/trulyfinal/barcode-grader/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/trulyfinal/barcode-grader/actions/workflows/ci.yml/badge.svg" style="max-width: 100%;"></a>
+  <a href="https://www.npmjs.com/package/barcode-grader" rel="nofollow"><img alt="npm" src="https://camo.githubusercontent.com/e96edc3dfaa9352f5b11e2f5700ef8e6732b22678d661a6ce2fddb86f7abb626/68747470733a2f2f696d672e736869656c64732e696f2f6e706d2f762f626172636f64652d6772616465723f636f6c6f723d313631383166266c6162656c3d6e706d" data-canonical-src="https://img.shields.io/npm/v/barcode-grader?color=16181f&amp;label=npm" style="max-width: 100%;"></a>
+  <a href="LICENSE"><img alt="MIT licence" src="https://camo.githubusercontent.com/d77a3f4bdaba86def62a5f89a302a3fb6f0af2712eeda4a8376a31f2fac70b91/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f6c6963656e63652d4d49542d313631383166" data-canonical-src="https://img.shields.io/badge/licence-MIT-16181f" style="max-width: 100%;"></a>
+</p>
+<br>
+<p align="center">
+  <a href="https://trulyfinal.github.io/barcode-grader/" rel="nofollow"><img alt="A label dropped into the demo: three barcodes boxed on the artwork, the undersized UPC-A marked as likely to fail, its card explaining why" src="https://raw.githubusercontent.com/trulyfinal/barcode-grader/main/docs/assets/demo.gif" width="820" style="max-width: 100%;"></a>
+</p>
+<p>barcode-grader finds every barcode and 2D code in a PDF, PNG, JPEG or SVG and checks it against GS1's rules: check digit, size, bar height, quiet zones, contrast in a scanner's red light, and a predicted ISO/IEC 15416 or 15415 print-quality grade. It runs from the command line, in CI, in Node and in the browser, and the file never leaves your machine.</p>
+<p>Used in <a href="https://trulyfinal.com" rel="nofollow">TrulyFinal</a>.</p>
+<h2>Why</h2>
+<p>A barcode that fails at the printer or at a retailer's audit usually failed in the artwork first: scaled to 70% to fit the panel, bars trimmed to save height, text set in the quiet zone, printed in a brand red that a scanner's red light can't see. A verifier catches that after the job is printed. This catches it in the file, before anyone signs it off.</p>
+<h2>Try it</h2>
+<div class="highlight highlight-source-shell"><pre class="notranslate">npx barcode-grader label.pdf</pre></div>
+<themed-picture data-catalyst-inline="true"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/trulyfinal/barcode-grader/main/docs/assets/terminal-dark.png">
+  <img alt="Terminal output: an EAN-13 and a QR code look right; a UPC-A at 70% with short bars and no clear space on the right will likely fail" src="https://raw.githubusercontent.com/trulyfinal/barcode-grader/main/docs/assets/terminal-light.png" width="760">
+</picture></themed-picture>
+<p>Or drop a file on the <a href="https://trulyfinal.github.io/barcode-grader/" rel="nofollow">demo page</a>. Nothing is uploaded.</p>
+<h2>What it checks</h2>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>check</th>
+<th>measured against</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Check digit</strong></td>
+<td>GS1 check digit algorithm, for every GTIN, SSCC and GLN it reads</td>
+</tr>
+<tr>
+<td><strong>Size</strong></td>
+<td>the X-dimension and magnification range in GS1's symbol specification tables, for the application (retail till, carton, healthcare)</td>
+</tr>
+<tr>
+<td><strong>Bar height</strong></td>
+<td>GS1's minimum at the size the code is drawn; truncated bars are the most common artwork fault</td>
+</tr>
+<tr>
+<td><strong>Quiet zones</strong></td>
+<td>clear space on each side, in modules, against what the symbology needs</td>
+</tr>
+<tr>
+<td><strong>Contrast</strong></td>
+<td>bar and space colours as a 660 nm scanner sees them, so brand reds, yellows and cyans are judged as the till will judge them</td>
+</tr>
+<tr>
+<td><strong>Symbology rules</strong></td>
+<td>GS1 Application Identifiers and their syntax, UPC-E number system, ITF-14 bearer bars, GS1 Digital Link URIs</td>
+</tr>
+<tr>
+<td><strong>Predicted grade</strong></td>
+<td>ISO/IEC 15416 for linear codes and 15415 for 2D, from the artwork as drawn</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p>Each finding says what to change in plain words ("Make it at least 80%"), with the clause behind it in the <a href="https://trulyfinal.github.io/barcode-grader/docs/spec-map" rel="nofollow">spec map</a>. Coverage for each symbology (EAN/UPC, ITF-14, GS1-128, GS1 DataBar, QR, Data Matrix, GS1 Digital Link) is in <a href="https://trulyfinal.github.io/barcode-grader/docs/symbologies" rel="nofollow">Symbologies</a>, including what is untested.</p>
+<h2>Measured</h2>
+<p>On the synthetic corpus in this repo: 387 files, one code each, with known ground truth. <code class="notranslate">npm run bench</code> reproduces every number below, and CI fails if any of them changes without this table changing too.</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>check</th>
+<th align="right">should flag: caught</th>
+<th align="right">should pass: false alarms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>code found and read</td>
+<td align="right">381 / 387</td>
+<td align="right"></td>
+</tr>
+<tr>
+<td>check digit</td>
+<td align="right">12 / 12</td>
+<td align="right">0 / 375</td>
+</tr>
+<tr>
+<td>size</td>
+<td align="right">34 / 34</td>
+<td align="right">0 / 336</td>
+</tr>
+<tr>
+<td>bar height</td>
+<td align="right">19 / 19</td>
+<td align="right">0 / 366</td>
+</tr>
+<tr>
+<td>quiet zones</td>
+<td align="right">23 / 27</td>
+<td align="right">0 / 340</td>
+</tr>
+<tr>
+<td>colour contrast</td>
+<td align="right">24 / 24</td>
+<td align="right">7 / 349</td>
+</tr>
+<tr>
+<td>symbology rules</td>
+<td align="right">14 / 14</td>
+<td align="right">2 / 365</td>
+</tr>
+<tr>
+<td>digits under the code</td>
+<td align="right">8 / 9</td>
+<td align="right">0 / 378</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p>Predicted grade against a reference ISO/IEC 15416 grade: 110 of 125 linear codes exact, 117 within one grade.</p>
+<details>
+<summary><b>Private sets</b>: real artwork that can't be redistributed</summary>
+<br>
+<p>These were run on third-party artwork, so the files are not in this repo and you can't reproduce these two results. <a href="bench/README.md">bench/README.md</a> shows how to run the same scripts on your own files.</p>
+<ul>
+<li>77 codes on 32 real files (GS1's own guideline PDFs, photos of retail packs from Open Food Facts) added to the 387: 435 of 464 found and read.</li>
+<li>18 published food and drink labels (13 real codes): 13 read, 0 missed, 3 false alarms, all the same advisory (a QR code on a retail pack that opens a plain web address rather than a GS1 Digital Link).</li>
+</ul>
+</details>
+<p>The corpus is published as a dataset with its generator (<a href="bench/DATASET.md">bench/DATASET.md</a>, CC0), so you can score any other tool on it.</p>
+<h3>Compared with open-source decoders</h3>
+<p>The same 387 files, given to each decoder once; barcode-grader draws each page several ways and reads each code again at print resolution. <code class="notranslate">npm run bench:compare</code> produces this table.</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th></th>
+<th align="right">found and read</th>
+<th align="center">measures size</th>
+<th align="center">quiet zones</th>
+<th align="center">red-light contrast</th>
+<th align="center">predicts a grade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>barcode-grader</strong></td>
+<td align="right"><strong>381</strong></td>
+<td align="center">✓</td>
+<td align="center">✓</td>
+<td align="center">✓</td>
+<td align="center">✓</td>
+</tr>
+<tr>
+<td>zxing-cpp, 300 dpi</td>
+<td align="right">352</td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td>rxing, 150 or 300 dpi</td>
+<td align="right">351</td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td>ZBar, 150 or 300 dpi</td>
+<td align="right">341</td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td>Quagga2, 150 or 300 dpi (1D only)</td>
+<td align="right">294</td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td>OpenCV, 150 or 300 dpi</td>
+<td align="right">242</td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p>These are decoders, not graders, and barcode-grader reads with one of them (zxing-cpp). The table shows what looking several ways adds, and that the checking is the part none of them do. Versions, per-symbology results and the method: <a href="bench/compare/results.md">bench/compare/results.md</a>.</p>
+<h2>What it is not</h2>
+<ul>
+<li><strong>Not a verifier.</strong> It predicts what the artwork allows. Ink spread, substrate, a curved or crushed pack and press variation change the printed grade, and none of them are in the file. Check critical codes with a calibrated verifier on the printed item.</li>
+<li><strong>No print-gain model.</strong> Bars are graded as drawn. Bar width reduction is measured and reported.</li>
+<li><strong>No photos graded.</strong> Codes in photos are read for what they say; contrast and clear space in a photo belong to the camera.</li>
+<li><strong>No placement checks.</strong> Folds, cuts, glue flaps and curved surfaces need the dieline.</li>
+<li><strong>No OCR.</strong> The digits under an EAN/UPC are compared only when they are real text in a PDF.</li>
+</ul>
+<h2>Use it</h2>
+<h3>Command line</h3>
+<div class="highlight highlight-source-shell"><pre class="notranslate">npx barcode-grader <span class="pl-s"><span class="pl-pds">"</span>artwork/**/*.pdf<span class="pl-pds">"</span></span>                         <span class="pl-c"><span class="pl-c">#</span> a pattern, a folder or files</span>
+npx barcode-grader carton.pdf --process flexo --min-grade B
+npx barcode-grader artwork.png --width 50                      <span class="pl-c"><span class="pl-c">#</span> printed width in mm, for a picture without a resolution</span>
+npx barcode-grader label.pdf --format html -o barcodes.html    <span class="pl-c"><span class="pl-c">#</span> also json, sarif, markdown, junit</span></pre></div>
+<p>Exit code 0 when every code looks right, 1 when something needs checking or fixing, 2 when a file has no code or can't be read. <a href="https://trulyfinal.github.io/barcode-grader/docs/guide/cli" rel="nofollow">Every option</a>.</p>
+<h3>In a pull request</h3>
+<div class="highlight highlight-source-yaml"><pre class="notranslate">- <span class="pl-ent">uses</span>: <span class="pl-s">trulyfinal/barcode-grader@v0</span>
+  <span class="pl-ent">with</span>:
+    <span class="pl-ent">files</span>: <span class="pl-s">artwork/**/*.pdf</span></pre></div>
+<p>Fails the job when a code will likely fail to scan, writes the report into the job summary and annotates each file. SARIF for code scanning is one input away. <a href="https://trulyfinal.github.io/barcode-grader/docs/guide/action" rel="nofollow">GitHub Action</a>.</p>
+<h3>In Node</h3>
+<div class="highlight highlight-source-js"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-s1">gradeFile</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">"barcode-grader"</span><span class="pl-kos">;</span>
+
+<span class="pl-k">const</span> <span class="pl-s1">report</span> <span class="pl-c1">=</span> <span class="pl-k">await</span> <span class="pl-en">gradeFile</span><span class="pl-kos">(</span><span class="pl-s">"label.pdf"</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-k">for</span> <span class="pl-kos">(</span><span class="pl-k">const</span> <span class="pl-s1">code</span> <span class="pl-k">of</span> <span class="pl-s1">report</span><span class="pl-kos">.</span><span class="pl-c1">codes</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
+  <span class="pl-smi">console</span><span class="pl-kos">.</span><span class="pl-en">log</span><span class="pl-kos">(</span><span class="pl-s1">code</span><span class="pl-kos">.</span><span class="pl-c1">name</span><span class="pl-kos">,</span> <span class="pl-s1">code</span><span class="pl-kos">.</span><span class="pl-c1">value</span><span class="pl-kos">,</span> <span class="pl-s1">code</span><span class="pl-kos">.</span><span class="pl-c1">verdict</span><span class="pl-kos">,</span> <span class="pl-s1">code</span><span class="pl-kos">.</span><span class="pl-c1">size</span><span class="pl-kos">?.</span><span class="pl-c1">magnification</span><span class="pl-kos">,</span> <span class="pl-s1">code</span><span class="pl-kos">.</span><span class="pl-c1">grade</span><span class="pl-kos">?.</span><span class="pl-c1">letter</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+  <span class="pl-k">for</span> <span class="pl-kos">(</span><span class="pl-k">const</span> <span class="pl-s1">issue</span> <span class="pl-k">of</span> <span class="pl-s1">code</span><span class="pl-kos">.</span><span class="pl-c1">issues</span><span class="pl-kos">)</span> <span class="pl-smi">console</span><span class="pl-kos">.</span><span class="pl-en">log</span><span class="pl-kos">(</span><span class="pl-s">` <span class="pl-s1"><span class="pl-kos">${</span><span class="pl-s1">issue</span><span class="pl-kos">.</span><span class="pl-c1">rule</span><span class="pl-kos">}</span></span>: <span class="pl-s1"><span class="pl-kos">${</span><span class="pl-s1">issue</span><span class="pl-kos">.</span><span class="pl-c1">text</span><span class="pl-kos">}</span></span>`</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span></pre></div>
+<p>Typed, ESM, Node 20.16 or later. The JSON report has a <a href="schema/report.schema.json">schema</a>. <a href="https://trulyfinal.github.io/barcode-grader/docs/guide/library" rel="nofollow">Library</a>.</p>
+<h3>In the browser</h3>
+<div class="highlight highlight-source-js"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-s1">configure</span><span class="pl-kos">,</span> <span class="pl-s1">gradeBytes</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">"barcode-grader/browser"</span><span class="pl-kos">;</span>
+
+<span class="pl-en">configure</span><span class="pl-kos">(</span><span class="pl-kos">{</span> <span class="pl-c1">pdfWorkerSrc</span>: <span class="pl-s">"/pdf.worker.min.mjs"</span><span class="pl-kos">,</span> <span class="pl-c1">zxingWasmUrl</span>: <span class="pl-s">"/zxing_reader.wasm"</span> <span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-k">const</span> <span class="pl-s1">report</span> <span class="pl-c1">=</span> <span class="pl-k">await</span> <span class="pl-en">gradeBytes</span><span class="pl-kos">(</span><span class="pl-k">new</span> <span class="pl-v">Uint8Array</span><span class="pl-kos">(</span><span class="pl-k">await</span> <span class="pl-s1">file</span><span class="pl-kos">.</span><span class="pl-en">arrayBuffer</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">)</span><span class="pl-kos">)</span><span class="pl-kos">;</span></pre></div>
+<p>The <a href="https://trulyfinal.github.io/barcode-grader/" rel="nofollow">demo</a> is built on this and its source is in <a href="demo">demo/</a>. <a href="https://trulyfinal.github.io/barcode-grader/docs/guide/browser" rel="nofollow">Browser</a>.</p>
+<details>
+<summary><b>How it works</b></summary>
+<br>
+<p><strong>Finding.</strong> Each PDF page is drawn with pdf.js four times on different pixel grids (150 dpi, the same shifted half a pixel, 200 and 300 dpi on other phases), because whether a decoder finds a 100% EAN-13 at under two pixels a module depends on where its bars fall. Codes the plain picture hides are looked for again in its inverse (reversed codes), its red channel (what a till sees), a near-black-only picture (codes on dark panels) and with a fixed threshold (heavy ink spread).</p>
+<p><strong>Confirming.</strong> Each code is drawn again from the original at about ten pixels a module, only its own region, and read again. A 2D "code" that doesn't read again at print resolution is a pattern in type or a logo and is dropped.</p>
+<p><strong>Measuring.</strong> On that close-up the bars are measured along the symbol's axis: X-dimension, bar height, clear space each side in modules, bar and space colours, judged against the GS1 General Specifications.</p>
+<p><strong>Grading.</strong> Ten scan profiles through a circular aperture of the size GS1 names (0.150 mm for EAN/UPC), reflectance from the linear red channel, and the ISO/IEC 15416 parameters: decode, minimum reflectance, symbol contrast, edge contrast, modulation, defects, decodability. 2D symbols follow ISO/IEC 15415.</p>
+<p>Text in PDFs is drawn from pdf.js's own fonts, not the machine's, so a file gives the same result on macOS, Linux and Windows.</p>
+</details>
+<h2>Develop</h2>
+<div class="highlight highlight-source-shell"><pre class="notranslate">npm install
+npm <span class="pl-c1">test</span>               <span class="pl-c"><span class="pl-c">#</span> build and run the tests</span>
+npm run bench          <span class="pl-c"><span class="pl-c">#</span> the synthetic corpus; node bench/check.mjs compares with the published numbers</span>
+npm run bench:compare  <span class="pl-c"><span class="pl-c">#</span> the decoder comparison</span>
+npm run demo           <span class="pl-c"><span class="pl-c">#</span> the web demo on a local server</span></pre></div>
+<p>Issues and pull requests get an answer within a day. The most useful report is a disagreement with a real verifier: the artwork, the predicted grade and the verifier's report for the printed code. See <a href="https://github.com/trulyfinal/.github/blob/main/CONTRIBUTING.md">CONTRIBUTING</a> and the <a href="https://github.com/trulyfinal/.github/blob/main/ROADMAP.md">roadmap</a>.</p>
+<h2>Licence</h2>
+<p>MIT, copyright Agentic Flow LLC. Built on <a href="https://github.com/mozilla/pdf.js">pdf.js</a> (Apache-2.0), <a href="https://github.com/Sec-ant/zxing-wasm">zxing-wasm</a> (MIT, wrapping <a href="https://github.com/zxing-cpp/zxing-cpp">zxing-cpp</a>, Apache-2.0) and <a href="https://github.com/Brooooooklyn/canvas">@napi-rs/canvas</a> (MIT). The benchmark corpus is CC0.</p></article>
+<footer><a href="https://github.com/ZiadtahaM/barcode-grader">View on GitHub</a></footer>
+</main></body></html>
